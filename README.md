@@ -7,6 +7,10 @@ An educational machine-learning research prototype that analyzes acoustic voice 
 **Model:** Random Forest classifier  
 **Application:** Streamlit
 
+## Live application
+
+**Public demo:** [Launch Parkinson's Voice Screening AI](https://parkinsons-voice-screening-ai.streamlit.app/)
+
 > [!WARNING]
 > This project is not a medical device and does not diagnose Parkinson's disease. Its output is a preliminary model-based screening result intended only for education and research. Anyone concerned about Parkinson's disease should consult a qualified medical professional.
 
@@ -96,6 +100,7 @@ Parkinson-Voice-Screening-AI/
 ├── extract_features.py
 ├── parkinsons_model.pkl
 ├── requirements.txt
+├── packages.txt
 ├── .gitignore
 └── README.md
 ```
@@ -152,7 +157,11 @@ Temporary WebM and WAV files are created during processing. The current applicat
 
 ## Deployment note
 
-The application requires both the `ffmpeg-python` package and the system-level FFmpeg executable. A cloud deployment must explicitly make FFmpeg available; successful operation on the Windows development computer does not guarantee that FFmpeg exists on the hosting server.
+The public application is deployed on Streamlit Community Cloud using Python 3.14:
+
+**[https://parkinsons-voice-screening-ai.streamlit.app/](https://parkinsons-voice-screening-ai.streamlit.app/)**
+
+The application requires both the `ffmpeg-python` package and the system-level FFmpeg executable. `requirements.txt` declares the Python dependencies, while `packages.txt` instructs Streamlit Community Cloud to install FFmpeg in its Linux environment.
 
 ## Limitations
 
