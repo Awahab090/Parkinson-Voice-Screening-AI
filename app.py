@@ -113,7 +113,7 @@ with col1:
     st.metric("🧠 Model", "RF")
 
 with col2:
-    st.metric("📈 Accuracy", "85.6%")
+    st.metric("📊 Evaluation", "Exploratory")
 
 with col3:
     st.metric("🎵 Features", "4")

@@ -49,15 +49,22 @@ Pitch, Jitter, Shimmer, HNR
 
 ## Dataset
 
-The model was developed using selected acoustic measurements from the [Oxford Parkinson's Disease Detection Dataset](https://archive.ics.uci.edu/dataset/174/parkinsons) in the UCI Machine Learning Repository.
+The published model was trained using acoustic features extracted from the [Italian Parkinson's Voice and Speech dataset](https://doi.org/10.21227/aw6b-tg17), published through IEEE DataPort.
 
-According to UCI, the dataset contains approximately 195 voice recordings from 31 individuals, including 23 people with Parkinson's disease. It provides biomedical voice measurements and a binary health-status label. The original dataset includes a broader set of measurements; this prototype uses four acoustic inputs.
+The source dataset contains 831 audio recordings from 65 Italian participants: 28 people with Parkinson's disease and 37 healthy participants. The recordings include multiple standardized tasks, such as sustained vowels, syllables, words, and reading exercises.
+
+The processed feature table used for this model contains 831 recording-level observations: 437 labelled Parkinson and 394 labelled Healthy. Four acoustic features were extracted from each recording:
+
+- Pitch
+- Jitter
+- Shimmer
+- Harmonic-to-Noise Ratio (HNR)
 
 Dataset citation:
 
-> Little, M. (2007). *Parkinsons* [Dataset]. UCI Machine Learning Repository. [https://doi.org/10.24432/C59C74](https://doi.org/10.24432/C59C74)
+> Dimauro, G., & Girardi, F. (2019). *Italian Parkinson's Voice and Speech* [Dataset]. IEEE DataPort. [https://doi.org/10.21227/aw6b-tg17](https://doi.org/10.21227/aw6b-tg17)
 
-The dataset is published under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/).
+Use of the original recordings should follow the terms specified by the dataset publisher.
 
 ## Machine-learning model
 
@@ -79,14 +86,27 @@ The confidence score is not the medical probability that a person has Parkinson'
 
 ## Evaluation status
 
-The application currently displays an accuracy figure of **85.6%**. However, the original training and evaluation procedure—including the train/test splitting method, random seed, cross-validation protocol, confusion matrix, and subject-level separation—has not yet been documented in this repository.
+The saved Random Forest model was evaluated using a group-separated holdout created with `GroupShuffleSplit`, using `test_size=0.2` and `random_state=42`.
 
-Therefore:
+The split contained:
 
-- The 85.6% figure should be treated as a provisional project metric.
-- It must not be described as clinical accuracy.
-- It is not independently reproducible from the current publication files.
-- Formal sensitivity, specificity, precision, recall, F1-score, ROC-AUC, and calibration results have not yet been reported.
+- 694 training recordings from 48 person-group identifiers
+- 137 test recordings from 13 person-group identifiers
+- No overlap between the training and test groups
+
+Performance on the fixed holdout set:
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 75.91% |
+| Balanced accuracy | 75.45% |
+| Parkinson precision | 71.19% |
+| Parkinson recall | 72.41% |
+| Parkinson F1-score | 71.79% |
+
+The model correctly classified 104 of the 137 held-out recordings.
+
+These results are exploratory recording-level performance measurements, not clinical accuracy. The hyperparameter grid search used ordinary five-fold cross-validation without participant groups, so the tuning procedure may contain subject-level leakage. Future evaluation should use stable participant identifiers and fully group-aware cross-validation.
 
 ## Physician usability testing
 
@@ -165,10 +185,11 @@ The application requires both the `ffmpeg-python` package and the system-level F
 
 ## Limitations
 
-- The UCI dataset is small and contains multiple recordings from the same individuals.
-- The original evaluation method is currently unknown. If recordings from the same person appeared in both training and testing sets, the reported performance could be inflated by subject leakage.
-- The original UCI measurements were obtained from controlled voice recordings. The browser application's natural-speech prompt and recording conditions may not reproduce that protocol.
-- The equivalence between the original dataset's measurement procedures and the current Parselmouth/Praat extraction pipeline has not been formally validated.
+- The Italian dataset contains recordings from 65 Italian participants and is not representative of the wider global population.
+- The processed `Person` column contains 61 unique group identifiers, while the source dataset documents 65 participants. Stable, verified participant IDs are needed for stronger evaluation.
+- The hyperparameter grid search used ordinary five-fold cross-validation without participant groups, which may allow recordings from the same participant to appear across its internal training and validation folds.
+- The training data contains multiple standardized Italian speech tasks, while the browser application currently accepts unrestricted natural speech. Performance on arbitrary browser recordings has not been established.
+- Although the training and application pipelines use the same four acoustic features, their feature-extraction equivalence has not been formally validated across the complete dataset.
 - Microphone quality, background noise, language, age, sex, accent, health conditions, and recording environment may affect the extracted measurements.
 - The model has not been clinically validated on a large, independent, demographically diverse population.
 - The model confidence output is not calibrated as an individual medical-risk estimate.
@@ -183,9 +204,9 @@ The application requires both the `ffmpeg-python` package and the system-level F
 
 ## Future research
 
-- Publish a reproducible training and evaluation pipeline.
-- Evaluate the model with subject-wise train/test separation and cross-validation.
-- Report confusion matrices, sensitivity, specificity, F1-score, ROC-AUC, and confidence intervals.
+- Publish an anonymized and reproducible training and evaluation pipeline with stable participant identifiers.
+- Repeat model selection and hyperparameter tuning using fully group-aware or nested cross-validation.
+- Report recording-level and participant-level confusion matrices, sensitivity, specificity, precision, recall, F1-score, ROC-AUC, calibration, and confidence intervals.
 - Standardize the recording task and acoustic feature-extraction protocol.
 - Test the system on larger and independent datasets.
 - Investigate performance across languages, accents, sexes, ages, microphones, and recording environments.
